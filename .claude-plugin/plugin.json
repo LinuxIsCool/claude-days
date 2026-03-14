@@ -1,0 +1,12 @@
+{
+  "name": "claude-days",
+  "version": "0.1.0",
+  "description": "Daily knowledge system — collects, normalizes, and connects everything that happens each day",
+  "author": {"name": "Shawn Whitney Anderson"},
+  "license": "MIT",
+  "keywords": ["days", "knowledge-graph", "temporal", "events", "daily", "predictions"],
+  "skills": ["./skills/days/"],
+  "commands": ["./commands/"],
+  "agents": ["./agents/collector.md"],
+  "hooks": "./hooks/hooks.json"
+}

@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "Stop": [{
+      "hooks": [{
+        "type": "command",
+        "command": "uv run ${CLAUDE_PLUGIN_ROOT}/hooks/session-end.py",
+        "timeout": 5
+      }]
+    }]
+  }
+}
