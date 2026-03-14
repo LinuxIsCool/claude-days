@@ -30,12 +30,21 @@ def make_predictions(conn, date_str: str) -> None:
 
     # Load yesterday's events
     rows = conn.execute(
-        "SELECT id, title, type, source, significance, author, description FROM events WHERE day_date = ? ORDER BY significance DESC",
+        "SELECT id, title, type, source, source_id, significance, author, description FROM events WHERE day_date = ? ORDER BY significance DESC",
         (yesterday_str,),
     ).fetchall()
 
     if not rows:
         print(f"[days] No events found for {yesterday_str} — skipping prediction generation")
+        return
+
+    # Idempotency: skip if predictions already exist for this date
+    existing = conn.execute(
+        "SELECT count(*) FROM predictions WHERE resolution_date = ?",
+        (date_str,),
+    ).fetchone()[0]
+    if existing:
+        print(f"[days] {existing} predictions already exist for {date_str} — skipping")
         return
 
     ensure_day(conn, yesterday_str)
@@ -55,7 +64,10 @@ def make_predictions(conn, date_str: str) -> None:
         # Extract repo name from source or title
         repo_title = git_events[0]["title"]
         # Try to extract repo name — adapters typically include it
-        repo_name = git_events[0].get("source_id", "").split(":")[0] if ":" in (git_events[0].get("source_id") or "") else repo_title
+        source_id = git_events[0]["source_id"] or ""
+        # source_id format: git:{repo_name}:{hash}
+        parts = source_id.split(":")
+        repo_name = parts[1] if len(parts) >= 2 else repo_title
         commit_text = f"New commits related to: {repo_name}"
         _store_prediction(conn, commit_text, "development", yesterday_str, date_str)
         predictions_made += 1
