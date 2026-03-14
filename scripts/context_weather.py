@@ -44,9 +44,9 @@ def main():
 
     config = load_config()
     loc = config.get("location", {})
-    lat = loc.get("lat", 49.2827)
-    lon = loc.get("lon", -123.1207)
-    timezone = loc.get("timezone", "America/Vancouver")
+    lat = loc.get("lat", 0.0)
+    lon = loc.get("lon", 0.0)
+    timezone = loc.get("timezone", "UTC")
 
     target = date.fromisoformat(date_str)
     today = date.today()
